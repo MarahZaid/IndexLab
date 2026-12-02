@@ -1,0 +1,3 @@
+﻿import fs from 'node:fs';
+let s=fs.readFileSync('scripts/final-visual-audit.mjs','utf8').replace("await page.screenshot({path:'verification/screenshots/playground-mobile-light-final.png',fullPage:true});","await page.evaluate(()=>{document.activeElement?.blur();window.scrollTo(0,0)});await page.waitForTimeout(250);await page.screenshot({path:'verification/screenshots/playground-mobile-light-final.png',fullPage:true});");fs.writeFileSync('scripts/final-visual-audit.mjs',s);
+s=fs.readFileSync('scripts/package.mjs','utf8').replace("'docs','dist','package.json'","'docs','dist','output','package.json'");fs.writeFileSync('scripts/package.mjs',s);

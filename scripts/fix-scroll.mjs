@@ -1,0 +1,3 @@
+﻿import fs from 'node:fs';
+let s=fs.readFileSync('src/Lab.tsx','utf8').replace("<div className={'key-map '+(compact?'compact':'')}>","<div className={'key-map '+(compact?'compact':'')} tabIndex={0} role=\"region\" aria-label=\"Ordered key visualization\">").replace('className="table-scroll"','className="table-scroll" tabIndex={0} role="region" aria-label="Scrollable product records"');fs.writeFileSync('src/Lab.tsx',s);
+s=fs.readFileSync('src/Pages.tsx','utf8').replace('className="table-scroll"','className="table-scroll" tabIndex={0} role="region" aria-label="Scrollable prefix matrix"');fs.writeFileSync('src/Pages.tsx',s);

@@ -1,0 +1,10 @@
+﻿import fs from 'node:fs/promises';
+import {chromium} from '@playwright/test';
+const names=process.argv.slice(2);if(!names.length)names.push('One-Page-Guide','References-and-Verification','Cheat-Sheet');
+const browser=await chromium.launch({channel:'chrome',headless:true});
+try{for(const name of names){if(!['One-Page-Guide','References-and-Verification','Cheat-Sheet'].includes(name))throw Error('Unknown PDF');const page=await browser.newPage({viewport:{width:1100,height:1400}});
+await page.route('http://pdf-preview.local/**',async route=>{const pathname=new URL(route.request().url()).pathname;if(pathname==='/'){await route.fulfill({contentType:'text/html',body:'<!doctype html><html><body style="margin:0"></body></html>'});return}const file=pathname==='/pdf.mjs'?'node_modules/pdfjs-dist/build/pdf.mjs':pathname==='/pdf.worker.mjs'?'node_modules/pdfjs-dist/build/pdf.worker.mjs':pathname==='/document.pdf'?`output/pdf/${name}.pdf`:null;if(!file)throw Error('Unknown local resource');await route.fulfill({contentType:pathname.endsWith('.pdf')?'application/pdf':'text/javascript',body:await fs.readFile(file)})});
+await page.goto('http://pdf-preview.local/');const count=await page.evaluate(async()=>{const pdfjs=await import('http://pdf-preview.local/pdf.mjs');pdfjs.GlobalWorkerOptions.workerSrc='http://pdf-preview.local/pdf.worker.mjs';const pdf=await pdfjs.getDocument({url:'/document.pdf',disableFontFace:true,useSystemFonts:false,isOffscreenCanvasSupported:false,isImageDecoderSupported:false}).promise;for(let i=1;i<=pdf.numPages;i++){const p=await pdf.getPage(i),viewport=p.getViewport({scale:1.5}),canvas=document.createElement('canvas');canvas.width=viewport.width;canvas.height=viewport.height;canvas.style.display='block';canvas.id='page-'+i;document.body.append(canvas);await p.render({intent:'print',canvasContext:canvas.getContext('2d'),viewport,canvas}).promise}return pdf.numPages});
+for(let i=1;i<=count;i++)await page.locator('#page-'+i).screenshot({path:`verification/pdf-previews/${name}-${i}.png`});console.log(name,count,'pages rendered in browser canvas');await page.close()}}finally{await browser.close()}
+
+

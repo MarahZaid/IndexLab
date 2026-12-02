@@ -1,0 +1,2 @@
+﻿import fs from 'node:fs';
+let s=fs.readFileSync('scripts/make-pdfs.mjs','utf8');s=s.replace('height:297mm','height:296.5mm');s=s.replace('.guide p{line-height:1.55}', '.guide{font-size:10.5pt}.guide p{line-height:1.45}.guide .logo{margin-bottom:5mm;padding-bottom:3mm}.guide .kicker{margin-bottom:5mm}.guide h2{margin-top:4mm}.guide li{margin-bottom:1mm}.guide .box{margin:3mm 0;padding:3mm 4mm}');fs.writeFileSync('scripts/make-pdfs.mjs',s);
